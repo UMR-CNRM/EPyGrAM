@@ -134,6 +134,7 @@ class ProjectedGeometry(RectangularGridGeometry):
                 _K = abs(self.projection['reference_lat'].get('cos_sin')[1])
             p = pyproj.Proj(proj=proj,
                             lon_0=self.projection['reference_lon'].get('degrees'),
+                            lat_0=self.projection['reference_lat'].get('degrees'),
                             lat_1=lat_1, lat_2=lat_2,
                             **self.geoid)
             _center_lon, _center_lat = compute_center_proj(p, centerPoint)
@@ -141,6 +142,7 @@ class ProjectedGeometry(RectangularGridGeometry):
                        _center_lat.get('degrees'))
             _proj = pyproj.Proj(proj=proj,
                                 lon_0=self.projection['reference_lon'].get('degrees'),
+                                lat_0=self.projection['reference_lat'].get('degrees'),
                                 lat_1=lat_1, lat_2=lat_2,
                                 x_0=-x0, y_0=-y0,
                                 **self.geoid)
