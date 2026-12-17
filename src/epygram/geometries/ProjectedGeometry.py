@@ -137,15 +137,26 @@ class ProjectedGeometry(RectangularGridGeometry):
                             lat_0=self.projection['reference_lat'].get('degrees'),
                             lat_1=lat_1, lat_2=lat_2,
                             **self.geoid)
-            _center_lon, _center_lat = compute_center_proj(p, centerPoint)
-            x0, y0 = p(_center_lon.get('degrees'),
-                       _center_lat.get('degrees'))
-            _proj = pyproj.Proj(proj=proj,
-                                lon_0=self.projection['reference_lon'].get('degrees'),
-                                lat_0=self.projection['reference_lat'].get('degrees'),
-                                lat_1=lat_1, lat_2=lat_2,
-                                x_0=-x0, y_0=-y0,
-                                **self.geoid)
+
+            if self.projection["rotation"].get('degrees') == 0.0 and self.grid['input_position'] == (0, 0):
+                x0, y0 = p(self.grid['input_lon'].get('degrees'), self.grid['input_lat'].get('degrees'))
+                _proj = pyproj.Proj(proj=proj,
+                                   lon_0=self.projection['reference_lon'].get('degrees'),
+                                   lat_0=self.projection['reference_lat'].get('degrees'),
+                                   lat_1=lat_1, lat_2=lat_2,
+                                   x_0=-x0, y_0=-y0,
+                                   **self.geoid)
+                _center_lon, _center_lat = compute_center_proj(_proj, centerPoint)
+            else:
+                _center_lon, _center_lat = compute_center_proj(p, centerPoint)
+                x0, y0 = p(_center_lon.get('degrees'),
+                           _center_lat.get('degrees'))
+                _proj = pyproj.Proj(proj=proj,
+                                    lon_0=self.projection['reference_lon'].get('degrees'),
+                                    lat_0=self.projection['reference_lat'].get('degrees'),
+                                    lat_1=lat_1, lat_2=lat_2,
+                                    x_0=-x0, y_0=-y0,
+                                    **self.geoid)
         elif self.name == 'mercator':
             _K = None
             if self.secant_projection:
@@ -282,6 +293,8 @@ class ProjectedGeometry(RectangularGridGeometry):
             sets_of_keys = (['reference_lon', 'reference_lat',
                              'rotation'],
                             ['reference_lon', 'secant_lat1', 'secant_lat2',
+                             'rotation'],
+                            ['reference_lon', 'reference_lat', 'secant_lat1', 'secant_lat2',
                              'rotation'])
         elif self.name in ('polar_stereographic', 'mercator'):
             sets_of_keys = (['reference_lon', 'reference_lat',
@@ -298,11 +311,19 @@ class ProjectedGeometry(RectangularGridGeometry):
             raise NotImplementedError("projection: " + self.name)
         if set(self.projection.keys()) != set(sets_of_keys[0]) and \
            set(self.projection.keys()) != set(sets_of_keys[1]):
-            # print self.projection.keys()
-            raise epygramError("attributes for projection " + self.name +
+            try:
+                if set(self.projection.keys()) != set(sets_of_keys[2]):
+                    raise epygramError("attributes for projection " + self.name +
                                " must consist in keys: " +
                                str(sets_of_keys[0]) + " or " +
-                               str(sets_of_keys[1]))
+                               str(sets_of_keys[1]) + " or " +
+                               str(sets_of_keys[2]))
+            except IndexError:
+                # print self.projection.keys()
+                raise epygramError("attributes for projection " + self.name +
+                                   " must consist in keys: " +
+                                   str(sets_of_keys[0]) + " or " +
+                                   str(sets_of_keys[1]))
         for a in ['reference_lon', 'reference_lat', 'rotation',
                   'secant_lat1', 'secant_lat2', 'secant_lat',
                   'satellite_lat', 'satellite_lon']:
