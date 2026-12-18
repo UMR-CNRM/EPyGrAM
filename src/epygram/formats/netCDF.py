@@ -593,18 +593,20 @@ class netCDF(FileResource):
                                 s1 = s2 = r
                             fe = grid_mapping.false_easting
                             fn = grid_mapping.false_northing
-                            reference_lat = grid_mapping.latitude_of_projection_origin
+                            kwargs_geom['projection']['reference_lat'] = Angle(grid_mapping.latitude_of_projection_origin, 'degrees')
 
                             # compute x_0, y_0...
                             p = pyproj.Proj(proj='lcc',
                                             lon_0=kwargs_geom['projection']['reference_lon'].get('degrees'),
+                                            lat_0=kwargs_geom['projection']['reference_lat'].get('degrees'),
                                             lat_1=s1, lat_2=s2,
                                             **kwargs_geom['geoid'])
                             dx, dy = p(kwargs_geom['projection']['reference_lon'].get('degrees'),
-                                       reference_lat)
+                                       kwargs_geom['projection']['reference_lat'].get('degrees'))
                             # ... for getting center coords from false_easting, false_northing
                             p = pyproj.Proj(proj='lcc',
                                             lon_0=kwargs_geom['projection']['reference_lon'].get('degrees'),
+                                            lat_0=kwargs_geom['projection']['reference_lat'].get('degrees'),
                                             lat_1=s1, lat_2=s2,
                                             x_0=-dx, y_0=-dy,
                                             **kwargs_geom['geoid'])
